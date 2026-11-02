@@ -56,8 +56,8 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label for="supplier_id" class="form-label fw-semibold small">Nhà Cung Cấp</label>
-                            <select class="form-select @error('supplier_id') is-invalid @enderror" id="supplier_id" name="supplier_id">
+                            <label for="supplier_id" class="form-label fw-semibold small">Nhà Cung Cấp <span class="text-danger">*</span></label>
+                            <select class="form-select @error('supplier_id') is-invalid @enderror" id="supplier_id" name="supplier_id" required>
                                 <option value="">-- Chọn nhà cung cấp --</option>
                                 @foreach($suppliers as $sup)
                                     <option value="{{ $sup->id }}" {{ old('supplier_id', $medicine->supplier_id) == $sup->id ? 'selected' : '' }}>

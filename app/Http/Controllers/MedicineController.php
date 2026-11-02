@@ -10,14 +10,11 @@ use Illuminate\Http\Request;
 
 class MedicineController extends Controller
 {
-    /**
-     * Hiển thị danh sách thuốc kèm Tìm kiếm và Lọc
-     */
     public function index(Request $request)
     {
         $query = Medicine::with(['category', 'supplier']);
 
-        // Tìm kiếm theo tên hoặc mã thuốc
+        
         if ($request->filled('search')) {
             $search = trim($request->search);
             $query->where(function ($q) use ($search) {
@@ -26,12 +23,12 @@ class MedicineController extends Controller
             });
         }
 
-        // Lọc theo danh mục
+        
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
         }
 
-        // Lọc theo tình trạng kho
+        
         if ($request->filled('stock_status')) {
             if ($request->stock_status === 'low') {
                 $query->where('stock', '<=', 10)->where('stock', '>', 0);
@@ -40,7 +37,6 @@ class MedicineController extends Controller
             }
         }
 
-        // Lọc theo tình trạng hạn sử dụng
         if ($request->filled('expiry_status')) {
             if ($request->expiry_status === 'expired') {
                 $query->where('expiry_date', '<', Carbon::today());
@@ -55,9 +51,6 @@ class MedicineController extends Controller
         return view('medicines.index', compact('medicines', 'categories'));
     }
 
-    /**
-     * Form thêm thuốc mới
-     */
     public function create()
     {
         $categories = Category::orderBy('name')->get();
@@ -67,16 +60,14 @@ class MedicineController extends Controller
         return view('medicines.create', compact('categories', 'suppliers', 'defaultUnits'));
     }
 
-    /**
-     * Lưu thuốc mới vào CSDL
-     */
+
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:50', 'unique:medicines,code'],
             'category_id' => ['required', 'exists:categories,id'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'supplier_id' => ['required', 'exists:suppliers,id'],
             'unit' => ['required', 'string', 'max:50'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
@@ -88,6 +79,7 @@ class MedicineController extends Controller
             'code.unique' => 'Mã thuốc này đã tồn tại trong hệ thống.',
             'category_id.required' => 'Vui lòng chọn danh mục thuốc.',
             'category_id.exists' => 'Danh mục thuốc không hợp lệ.',
+            'supplier_id.required' => 'Vui lòng chọn nhà cung cấp.',
             'supplier_id.exists' => 'Nhà cung cấp không hợp lệ.',
             'unit.required' => 'Vui lòng chọn hoặc nhập đơn vị tính.',
             'price.required' => 'Vui lòng nhập giá bán.',
@@ -106,18 +98,14 @@ class MedicineController extends Controller
             ->with('success', 'Thêm thuốc "' . $validated['name'] . '" vào kho thành công!');
     }
 
-    /**
-     * Xem thông tin chi tiết một loại thuốc
-     */
+
     public function show(Medicine $medicine)
     {
         $medicine->load(['category', 'supplier']);
         return view('medicines.show', compact('medicine'));
     }
 
-    /**
-     * Form chỉnh sửa thông tin thuốc
-     */
+
     public function edit(Medicine $medicine)
     {
         $categories = Category::orderBy('name')->get();
@@ -127,16 +115,14 @@ class MedicineController extends Controller
         return view('medicines.edit', compact('medicine', 'categories', 'suppliers', 'defaultUnits'));
     }
 
-    /**
-     * Cập nhật thông tin thuốc
-     */
+
     public function update(Request $request, Medicine $medicine)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:50', 'unique:medicines,code,' . $medicine->id],
             'category_id' => ['required', 'exists:categories,id'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
+            'supplier_id' => ['required', 'exists:suppliers,id'],
             'unit' => ['required', 'string', 'max:50'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
@@ -148,6 +134,7 @@ class MedicineController extends Controller
             'code.unique' => 'Mã thuốc này đã thuộc về thuốc khác.',
             'category_id.required' => 'Vui lòng chọn danh mục thuốc.',
             'category_id.exists' => 'Danh mục thuốc không hợp lệ.',
+            'supplier_id.required' => 'Vui lòng chọn nhà cung cấp.',
             'supplier_id.exists' => 'Nhà cung cấp không hợp lệ.',
             'unit.required' => 'Vui lòng chọn hoặc nhập đơn vị tính.',
             'price.required' => 'Vui lòng nhập giá bán.',
@@ -166,9 +153,7 @@ class MedicineController extends Controller
             ->with('success', 'Cập nhật thông tin thuốc "' . $medicine->name . '" thành công!');
     }
 
-    /**
-     * Xóa thuốc khỏi CSDL
-     */
+
     public function destroy(Medicine $medicine)
     {
         $name = $medicine->name;

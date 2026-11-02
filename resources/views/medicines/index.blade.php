@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        <!-- Bộ lọc & Thanh tìm kiếm nâng cao -->
+
         <form action="{{ route('medicines.index') }}" method="GET" class="row g-2 mt-2 pt-3 border-top">
             <div class="col-md-4 col-lg-3">
                 <div class="input-group input-group-sm">
@@ -66,6 +66,9 @@
             </div>
         </form>
     </div>
+
+
+    
 
     <div class="card-body p-0">
         <div class="table-responsive">
